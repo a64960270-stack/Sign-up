@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  width: 90%;
+  max-width: 420px;
+  padding: 25px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(15px);
+  color: white;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  animation: slideUp 0.8s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(60px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.description {
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #ccc;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #00c6ff, #0072ff);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+#message {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.success { color: #00ffcc; }
+.error { color: #ff6b6b; }
+
+.loader {
+  display: none;
+  margin: 10px auto;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top: 3px solid #fff;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.footer {
+  margin-top: 15px;
+  font-size: 12px;
+  text-align: center;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Student Registration</h2>
+
+  <div class="description">
+    This form is designed to collect student contact details for communication,
+    updates, and important academic information. Your information will be kept safe.
+  </div>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="text" id="phone" placeholder="Phone Number">
+
+  <button onclick="submitData()">Submit</button>
+
+  <div class="loader" id="loader"></div>
+  <div id="message"></div>
+
+  <div class="footer">
+    Powered by Azz Internet Hub (0598160732) ❤️
+  </div>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbyy60luO1lUlanVhU7GHWdrQHNR_wW314XrN9qO805Wfg3vLkXmvVx57NawhXlBjSMy/exec";
+
+function submitData() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const message = document.getElementById("message");
+  const loader = document.getElementById("loader");
+
+  message.innerHTML = "";
+
+  if (!name || !phone) {
+    message.innerHTML = "Please fill all fields";
+    message.className = "error";
+    return;
+  }
+
+  loader.style.display = "block";
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify({ name, phone })
+  })
+  .then(res => res.json())
+  .then(data => {
+    loader.style.display = "none";
+
+    if (data.status === "success") {
+      message.innerHTML = "Registered successfully! Total: " + data.total;
+      message.className = "success";
+
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+    } else {
+      message.innerHTML = data.message;
+      message.className = "error";
+    }
+  })
+  .catch(() => {
+    loader.style.display = "none";
+    message.innerHTML = "Submission failed!";
+    message.className = "error";
+  });
+}
+</script>
+
+</body>
+</html>
